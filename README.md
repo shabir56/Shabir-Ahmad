@@ -1,6 +1,6 @@
 # Shabir Ahmad: Portfolio
 
-Personal portfolio of Shabir Ahmad, an independent developer from Loralai, Balochistan, Pakistan.
+Personal portfolio of Shabir Ahmad, an independent Android developer and 3D animator from Loralai, Balochistan, Pakistan.
 
 **Live site:** https://shabir56.github.io/Shabir-Ahmad/
 
@@ -16,7 +16,7 @@ with its orbits is the one bold element, so the rest stays quiet (no scroll anim
 index.html        page content and structure
 style.css         design tokens (dark and light themes), layout, components
 script.js         theme toggle, mobile menu, active nav link, orbit pause
-assets/           portrait, project banners (WebP + JPEG fallback), favicon
+assets/           portrait, project banners (WebP + JPEG fallback), Bumble intro video and poster, favicon
 assets/fonts/     self-hosted fonts: Bodoni Moda (headings), Hanken Grotesk (text), Noto Naskh Arabic (Pashto)
 adab/             the Pashtani Wolsi Adab web app (published from shabir56/My-apps, do not edit here)
 .github/workflows/build.yml   unpacks site.zip into the repo if one is pushed
@@ -35,7 +35,7 @@ GitHub Pages serves the `main` branch from the repository root. Pushing to `main
 
 ## Editing content
 
-- **Text and links:** edit `index.html`. Each section has an `id` (`about`, `projects`, `skills`, `education`, `interests`, `contact`) that the navigation links to.
+- **Text and links:** edit `index.html`. Each section has an `id` (`about`, `services`, `projects`, `skills`, `education`, `interests`, `contact`) that the navigation links to.
 - **Colors and fonts:** change the variables at the top of `style.css`. The dark theme is in `:root`, the light theme in `:root[data-theme="light"]`.
 - **Images:** add WebP versions next to the originals and reference them with a `<picture>` element, as the existing project cards do.
 - **Portrait orbits:** the planets circling the hero photo are pure CSS (`.orbit-1` to `.orbit-3` in `style.css`). Change `--period` to speed an orbit up or down and `--phase` to change where it starts. The animation pauses when scrolled off-screen and stays still for visitors who prefer reduced motion.

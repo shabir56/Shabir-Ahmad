@@ -103,44 +103,28 @@
     }).observe(solar);
   }
 
-  /* ---------- 3D character: fall, then circle crunches, then keep running ---------- */
+  /* ---------- 3D character: runs in from the distance, then keeps running in place ---------- */
   var stage = document.getElementById('stage');
   var model = document.getElementById('bumble-3d');
   if (stage && model) {
-    var moves = ['Climb_Attempt_and_Fall_5', 'circle_crunch', 'Running'];
-    var move = 0;
     var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var visible = true;
 
     var resume = function () {
-      if (still || !visible) { model.pause(); return; }
-      model.play({ repetitions: move === moves.length - 1 ? Infinity : 1 });
-    };
-    var startMove = function () {
-      model.animationName = moves[move];
-      /* Come closer once he is running; the fall needs a wider view. */
-      model.cameraOrbit = '20deg 76deg ' + (move === moves.length - 1 ? '2.5m' : '3.5m');
-      model.updateComplete.then(function () {
-        model.currentTime = 0;
-        resume();
-      });
+      if (still || !visible) { model.pause(); } else { model.play(); }
     };
 
     model.addEventListener('load', function () {
-      if (still) { move = moves.length - 1; }
-      startMove();
-    });
-    model.addEventListener('finished', function () {
-      if (move < moves.length - 1) { move += 1; startMove(); }
+      model.classList.add('is-here');
+      if (!still) { model.classList.add('is-coming'); }
+      resume();
     });
 
-    var loadViewer = function () {
-      var tag = document.createElement('script');
-      tag.type = 'module';
-      tag.src = 'assets/vendor/model-viewer.min.js';
-      document.head.appendChild(tag);
-    };
-    loadViewer();
+    var tag = document.createElement('script');
+    tag.type = 'module';
+    tag.src = 'assets/vendor/model-viewer.min.js';
+    document.head.appendChild(tag);
+
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
         visible = entries[0].isIntersecting;

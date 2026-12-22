@@ -407,7 +407,15 @@ bdi[lang="ps"] { font-size: 1.04em; }
 /* ---------- 3D character, between the text and the portrait ---------- */
 .stage { min-width: 0; align-self: stretch; display: flex; align-items: center; }
 .stage model-viewer { display: block; width: 100%; height: clamp(300px, 38vw, 500px); background: transparent; --poster-color: transparent; }
-.stage model-viewer img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* Hidden until loaded, then he runs in from far away and stays put. */
+.stage model-viewer { opacity: 0; transform-origin: 50% 82%; pointer-events: none; }
+.stage model-viewer.is-here { opacity: 1; }
+.stage model-viewer.is-coming { animation: bumble-approach 7s cubic-bezier(.45, .05, .7, .75) both; }
+@keyframes bumble-approach {
+  from { opacity: 0; transform: translateY(-22%) scale(.08); }
+  10% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
 
 /* ---------- Interests ---------- */
 .interests { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }

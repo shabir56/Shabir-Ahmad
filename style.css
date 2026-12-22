@@ -416,8 +416,6 @@ bdi[lang="ps"] { font-size: 1.04em; }
 .stage-caption p + p { margin-top: .7rem; max-width: 34ch; color: var(--text-soft); }
 .stage-caption .stage-now { color: var(--accent-text); font-weight: 600; }
 .stage-toggle { margin-top: 1.3rem; }
-.stage-caption .stage-credit { font-size: .85rem; color: var(--muted); }
-.stage-credit a { text-decoration: underline; }
 
 /* ---------- Interests ---------- */
 .interests { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }

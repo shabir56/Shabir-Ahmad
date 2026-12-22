@@ -103,11 +103,52 @@
     }).observe(solar);
   }
 
-  /* ---------- Bumble: start the run-in as soon as his picture is ready ---------- */
+  /* ---------- Bumble: running and coming closer, drawn together on one canvas ---------- */
   var bumble = document.getElementById('bumble-run');
-  if (bumble && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    var comeCloser = function () { bumble.classList.add('is-coming'); };
-    if (bumble.complete) { comeCloser(); } else { bumble.addEventListener('load', comeCloser); }
+  if (bumble && bumble.getContext) {
+    var FRAMES = 19, COLS = 5, FW = 303, FH = 520;
+    var LOOP = 633, APPROACH = 6000;               /* milliseconds */
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var ctx = bumble.getContext('2d');
+    var sprite = new Image();
+    var started = null, request = null, visible = true;
+
+    var draw = function (time) {
+      var ratio = Math.min(window.devicePixelRatio || 1, 2);
+      var w = Math.round(bumble.clientWidth * ratio) || FW;
+      var h = Math.round(bumble.clientHeight * ratio) || FH;
+      if (bumble.width !== w || bumble.height !== h) { bumble.width = w; bumble.height = h; }
+
+      if (started === null) { started = time; }
+      var elapsed = time - started;
+      var p = still ? 1 : Math.min(elapsed / APPROACH, 1);
+      var size = 0.14 + 0.86 * (0.35 * p + 0.65 * p * p);   /* slow at first, like distance */
+      var frame = still ? 0 : Math.floor((elapsed % LOOP) / LOOP * FRAMES) % FRAMES;
+      var dw = w * size, dh = h * size;
+      var x = (w - dw) / 2;
+      var y = 0.95 * h - 0.95 * dh - 0.3 * h * (1 - p);
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalAlpha = still ? 1 : Math.min(p / 0.05, 1);
+      ctx.drawImage(sprite, (frame % COLS) * FW, Math.floor(frame / COLS) * FH, FW, FH, x, y, dw, dh);
+    };
+    var tick = function (time) {
+      draw(time);
+      request = visible && !still ? window.requestAnimationFrame(tick) : null;
+    };
+    var run = function () {
+      if (request === null && sprite.complete && sprite.naturalWidth) { request = window.requestAnimationFrame(tick); }
+    };
+
+    sprite.onload = run;
+    sprite.src = 'assets/bumble-sprite.webp?v=8';
+    window.addEventListener('resize', run);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[0].isIntersecting;
+        if (visible) { run(); }
+      }).observe(bumble);
+    }
   }
 
   /* ---------- Footer year ---------- */

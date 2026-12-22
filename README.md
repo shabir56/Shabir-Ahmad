@@ -16,7 +16,7 @@ with its orbits is the one bold element, so the rest stays quiet (no scroll anim
 index.html        page content and structure
 style.css         design tokens (dark and light themes), layout, components
 script.js         theme toggle, mobile menu, active nav link, orbit pause
-assets/           portrait, project banners (WebP + JPEG fallback), Bumble intro video and poster, Bumble running animation (animated WebP), favicon
+assets/           portrait, project banners (WebP + JPEG fallback), Bumble intro video and poster, Bumble running sprite sheet, favicon
 assets/fonts/     self-hosted fonts: Bodoni Moda (headings), Hanken Grotesk (text), Noto Naskh Arabic (Pashto)
 adab/             the Pashtani Wolsi Adab web app (published from shabir56/My-apps, do not edit here)
 .github/workflows/build.yml   unpacks site.zip into the repo if one is pushed

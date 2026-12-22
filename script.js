@@ -103,48 +103,35 @@
     }).observe(solar);
   }
 
-  /* ---------- 3D character: load when near, then play the three moves in a loop ---------- */
+  /* ---------- 3D character: fall, then circle crunches, then keep running ---------- */
   var stage = document.getElementById('stage');
   var model = document.getElementById('bumble-3d');
   if (stage && model) {
-    var moves = [
-      { name: 'Climb_Attempt_and_Fall_5', label: 'Climbing, then falling', times: 1 },
-      { name: 'circle_crunch', label: 'Circle crunches', times: 1 },
-      { name: 'Running', label: 'Running', times: 6 }
-    ];
+    var moves = ['Climb_Attempt_and_Fall_5', 'circle_crunch', 'Running'];
     var move = 0;
-    var playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var visible = true;
-    var now = document.getElementById('stage-now');
-    var toggle = document.getElementById('stage-toggle');
 
+    var resume = function () {
+      if (still || !visible) { model.pause(); return; }
+      model.play({ repetitions: move === moves.length - 1 ? Infinity : 1 });
+    };
     var startMove = function () {
-      now.textContent = moves[move].label;
-      model.animationName = moves[move].name;
+      model.animationName = moves[move];
+      /* Come closer once he is running; the fall needs a wider view. */
+      model.cameraOrbit = '20deg 76deg ' + (move === moves.length - 1 ? '2.5m' : '3.5m');
       model.updateComplete.then(function () {
         model.currentTime = 0;
-        if (playing && visible) { model.play({ repetitions: moves[move].times }); }
+        resume();
       });
-    };
-    var resume = function () {
-      if (playing && visible) { model.play({ repetitions: moves[move].times }); }
-      else { model.pause(); }
     };
 
     model.addEventListener('load', function () {
-      now.hidden = false;
-      toggle.hidden = false;
-      toggle.textContent = playing ? 'Pause' : 'Play';
+      if (still) { move = moves.length - 1; }
       startMove();
     });
     model.addEventListener('finished', function () {
-      move = (move + 1) % moves.length;
-      startMove();
-    });
-    toggle.addEventListener('click', function () {
-      playing = !playing;
-      toggle.textContent = playing ? 'Pause' : 'Play';
-      resume();
+      if (move < moves.length - 1) { move += 1; startMove(); }
     });
 
     var loadViewer = function () {
@@ -153,17 +140,12 @@
       tag.src = 'assets/vendor/model-viewer.min.js';
       document.head.appendChild(tag);
     };
+    loadViewer();
     if ('IntersectionObserver' in window) {
-      var near = new IntersectionObserver(function (entries) {
-        if (entries[0].isIntersecting) { near.disconnect(); loadViewer(); }
-      }, { rootMargin: '400px 0px' });
-      near.observe(stage);
       new IntersectionObserver(function (entries) {
         visible = entries[0].isIntersecting;
         if (model.loaded) { resume(); }
       }).observe(stage);
-    } else {
-      loadViewer();
     }
   }
 

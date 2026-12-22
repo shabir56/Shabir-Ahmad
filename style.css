@@ -404,16 +404,14 @@ bdi[lang="ps"] { font-size: 1.04em; }
 .services .tags { margin-top: .9rem; }
 .services-cta { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.25rem; }
 
-/* ---------- 3D character, between the text and the portrait ---------- */
-.stage { min-width: 0; align-self: stretch; display: flex; align-items: center; }
-.stage model-viewer { display: block; width: 100%; height: clamp(300px, 38vw, 500px); background: transparent; --poster-color: transparent; }
-/* Hidden until loaded, then he runs in from far away and stays put. */
-.stage model-viewer { opacity: 0; transform-origin: 50% 82%; pointer-events: none; }
-.stage model-viewer.is-here { opacity: 1; }
-.stage model-viewer.is-coming { animation: bumble-approach 7s cubic-bezier(.45, .05, .7, .75) both; }
+/* ---------- Bumble, between the text and the portrait ---------- */
+.stage { min-width: 0; align-self: stretch; display: flex; align-items: center; justify-content: center; }
+.stage img { display: block; width: auto; max-width: 100%; height: clamp(230px, 29vw, 370px); object-fit: contain; transform-origin: 50% 95%; }
+/* He runs in from far away and then stays put. */
+.stage img.is-coming { animation: bumble-approach 6s cubic-bezier(.4, .15, .65, .8) both; }
 @keyframes bumble-approach {
-  from { opacity: 0; transform: translateY(-22%) scale(.08); }
-  10% { opacity: 1; }
+  from { opacity: 0; transform: translateY(-30%) scale(.14); }
+  5% { opacity: 1; }
   to { opacity: 1; transform: none; }
 }
 
@@ -465,7 +463,7 @@ bdi[lang="ps"] { font-size: 1.04em; }
   .hero-grid { grid-template-columns: auto minmax(0, 1fr); gap: 2.25rem .5rem; }
   .hero-portrait { grid-area: 1 / 1; justify-self: start; width: clamp(170px, 48vw, 216px); }
   .stage { grid-area: 1 / 2; align-self: center; }
-  .stage model-viewer { height: 240px; }
+  .stage img { height: 190px; }
   .hero-copy { grid-area: 2 / 1 / auto / -1; }
   .solar { --u: .8px; }
   .solar-photo img { box-shadow: 0 0 0 6px var(--accent-soft), var(--shadow); }

@@ -103,34 +103,11 @@
     }).observe(solar);
   }
 
-  /* ---------- 3D character: runs in from the distance, then keeps running in place ---------- */
-  var stage = document.getElementById('stage');
-  var model = document.getElementById('bumble-3d');
-  if (stage && model) {
-    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var visible = true;
-
-    var resume = function () {
-      if (still || !visible) { model.pause(); } else { model.play(); }
-    };
-
-    model.addEventListener('load', function () {
-      model.classList.add('is-here');
-      if (!still) { model.classList.add('is-coming'); }
-      resume();
-    });
-
-    var tag = document.createElement('script');
-    tag.type = 'module';
-    tag.src = 'assets/vendor/model-viewer.min.js';
-    document.head.appendChild(tag);
-
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) {
-        visible = entries[0].isIntersecting;
-        if (model.loaded) { resume(); }
-      }).observe(stage);
-    }
+  /* ---------- Bumble: start the run-in as soon as his picture is ready ---------- */
+  var bumble = document.getElementById('bumble-run');
+  if (bumble && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var comeCloser = function () { bumble.classList.add('is-coming'); };
+    if (bumble.complete) { comeCloser(); } else { bumble.addEventListener('load', comeCloser); }
   }
 
   /* ---------- Footer year ---------- */

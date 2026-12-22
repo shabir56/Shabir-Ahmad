@@ -38,7 +38,8 @@
 
 <link rel="preload" href="assets/fonts/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="preload" as="image" href="assets/bumble-run.webp" media="(prefers-reduced-motion: no-preference)" fetchpriority="high">
+<link rel="stylesheet" href="style.css?v=6">
 
 <script type="application/ld+json">
 {
@@ -124,11 +125,11 @@
       </div>
       <!-- Animated 3D character -->
       <div class="stage" id="stage">
-        <model-viewer id="bumble-3d" src="assets/bumble-character.glb"
-          alt="Bumble, a 3D cartoon boy wearing a leaf hat, running towards you"
-          animation-name="Running" camera-orbit="0deg 78deg 2.5m" max-camera-orbit="auto auto 6m" camera-target="0m 0.6m 0m" field-of-view="30deg"
-          interaction-prompt="none" environment-image="neutral" shadow-intensity="1">
-        </model-viewer>
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="assets/bumble-still.webp">
+          <img id="bumble-run" src="assets/bumble-run.webp" width="303" height="520" fetchpriority="high"
+            alt="Bumble, a 3D cartoon boy wearing a leaf hat, running towards you">
+        </picture>
       </div>
       <figure class="hero-portrait">
         <div class="solar" id="solar">
@@ -390,6 +391,6 @@
   </div>
 </footer>
 
-<script src="script.js?v=5" defer></script>
+<script src="script.js?v=6" defer></script>
 </body>
 </html>

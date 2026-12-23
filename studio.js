@@ -7,6 +7,7 @@
 import * as T from './vendor/three.min.js?v=11';
 
 const root = document.documentElement;
+const TOUCH = matchMedia('(pointer: coarse)').matches;         /* phones and tablets: lighter materials, never a blurry picture */
 const still = () => root.dataset.motion === 'off';             /* the switch in the header */
 const FPS = 30, WIPE = [34, 66], LOOP = [174, 288], REST = 206, INK = 0x10163a;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -26,6 +27,22 @@ const GLYPHS = {
   m: { w: 850, d: 'M 832 0 Q 817 -3 800 -6 Q 782 -8 764 -9 Q 747 -10 728 -10 Q 678 -10 646 2 Q 615 14 601 40 Q 587 67 587 109 Q 587 133 588 154 Q 588 176 590 198 Q 591 219 593 242 Q 595 264 598 290 Q 601 315 605 345 Q 601 347 595 348 Q 589 350 582 350 Q 571 350 560 348 Q 550 346 540 342 Q 538 341 536 340 L 536 0 Q 528 -1 514 -2 Q 501 -4 484 -4 Q 466 -5 444 -5 Q 395 -5 365 4 Q 335 14 322 35 Q 308 56 308 91 Q 308 111 309 133 Q 310 155 312 179 Q 314 203 317 230 Q 320 257 323 286 Q 326 316 329 347 Q 327 348 324 348 Q 320 349 317 350 Q 314 350 310 350 Q 299 350 286 347 Q 273 344 259 338 Q 257 337 255 336 L 255 0 Q 246 -2 235 -4 Q 224 -5 211 -6 Q 198 -6 182 -6 Q 167 -7 150 -7 Q 117 -7 94 -2 Q 72 3 59 12 Q 46 22 40 36 Q 35 51 35 70 L 35 410 Q 35 452 32 487 Q 28 522 20 550 Q 28 552 38 554 Q 48 555 60 556 Q 71 558 84 559 Q 96 560 110 560 Q 150 560 178 553 Q 205 546 222 530 Q 239 513 247 486 Q 254 461 255 427 L 261 427 Q 275 467 299 496 Q 323 526 354 543 Q 384 560 416 560 Q 442 560 464 544 Q 485 529 502 502 Q 518 475 527 441 Q 529 434 530 427 L 536 427 Q 550 465 572 495 Q 595 525 624 542 Q 652 560 683 560 Q 706 560 730 544 Q 754 529 774 502 Q 795 476 808 442 Q 820 409 820 373 L 820 140 Q 820 98 823 64 Q 826 29 832 0 Z' },
   d: { w: 600, d: 'M 198 562 Q 228 562 253 552 Q 278 541 298 523 Q 319 505 334 481 L 340 481 L 340 646 Q 340 675 337 699 Q 334 723 325 750 Q 334 752 344 754 Q 355 755 366 756 Q 378 758 390 759 Q 401 760 412 760 Q 463 760 497 744 Q 531 728 548 690 Q 565 651 565 584 L 565 106 Q 565 77 568 52 Q 571 27 578 0 Q 569 -2 560 -4 Q 551 -5 542 -6 Q 533 -7 524 -8 Q 515 -8 506 -8 Q 451 -8 414 8 Q 377 25 359 59 Q 346 81 342 112 L 335 112 Q 329 78 308 50 Q 288 23 256 6 Q 224 -10 183 -10 Q 147 -10 118 6 Q 89 21 68 49 Q 46 77 34 113 Q 23 149 23 189 L 23 197 Q 23 304 35 374 Q 47 445 70 486 Q 93 527 126 544 Q 158 562 198 562 Z M 340 383 Q 336 384 331 385 Q 319 387 305 387 Q 291 387 279 380 Q 267 372 260 346 Q 252 321 252 268 L 252 261 Q 252 242 252 226 Q 253 210 254 196 Q 260 194 266 193 Q 273 192 280 192 Q 292 192 305 199 Q 318 206 331 223 Q 335 230 340 238 Z' }
 };
+
+/* Sharpness: starts at the best the screen can show. If the device cannot keep up it may drop a little,
+   but never below the point where a photo looks soft. The first moments, while things load, do not count. */
+class Pace {
+  constructor() {
+    const d = devicePixelRatio || 1; this.max = Math.min(d, TOUCH ? 2.5 : 2); this.min = Math.min(this.max, TOUCH ? 2 : 1.5);
+    this.ratio = this.max; this.n = -90; this.sum = 0;
+  }
+  note(dt) {                                                    /* true when the size should change */
+    if (dt > 1000) { return false; }
+    if (++this.n <= 0) { return false; } this.sum += dt; if (this.n < 60) { return false; }
+    const slow = this.sum / this.n > 27; this.n = this.sum = 0;
+    if (slow && this.ratio > this.min) { this.ratio = Math.max(this.min, this.ratio - .25); return true; }
+    return false;
+  }
+}
 
 /* ---------- Looking underneath: lit picture + source picture + mask ---------- */
 const wireMaterial = (color, step) => new T.ShaderMaterial({
@@ -54,7 +71,7 @@ const wireMaterial = (color, step) => new T.ShaderMaterial({
 class XRay {
   constructor(renderer, paper) {
     this.r = renderer;
-    const target = () => new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 });
+    const target = () => new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: TOUCH ? 2 : 4 });
     this.lit = target(); this.src = target();
     this.mat = new T.ShaderMaterial({
       depthTest: false, depthWrite: false, transparent: true, blending: 0,
@@ -81,12 +98,19 @@ class XRay {
     this.scene = new T.Scene(); this.cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.scene.add(new T.Mesh(new T.PlaneGeometry(2, 2), this.mat));
   }
-  size(w, h) { this.lit.setSize(w, h); this.src.setSize(w, h); this.mat.uniforms.uRimW.value = 2.5 * Math.min(devicePixelRatio || 1, 2); this.mat.uniforms.uAspect.value = w / h; }
+  size(w, h) { if (TOUCH) { w = Math.round(w * .75); h = Math.round(h * .75); } this.lit.setSize(w, h); this.src.setSize(w, h); this.mat.uniforms.uRimW.value = 2.5 * Math.min(devicePixelRatio || 1, 2); this.mat.uniforms.uAspect.value = w / h; }
   draw(scene, camera, mask, front, paper) {
     const u = this.mat.uniforms, r = this.r;
     u.uMask.value = mask; u.uFront.value = front; if (paper) { u.uPaper.value = paper; }
+    const plain = front >= 1.4 && !mask.userData.warm;
+    if (plain || !this.ready) {                                 /* nothing to look under: draw straight to the screen, at full sharpness */
+      camera.layers.set(0); r.setRenderTarget(null); r.clear(); r.render(scene, camera);
+      if (plain && this.ready) { if (this.used) { this.used = false; this.lit.dispose(); this.src.dispose(); } return; }
+      this.ready = true;
+    }
+    this.used = true;
     camera.layers.set(0); r.setRenderTarget(this.lit); r.clear(); r.render(scene, camera);
-    if (front < 1.4 || mask.userData.warm) {
+    {
       const auto = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
       camera.layers.set(1); r.setRenderTarget(this.src); r.clear(); r.render(scene, camera);
       r.shadowMap.autoUpdate = auto;
@@ -150,7 +174,7 @@ function codeSheet(w, h, lines, size, x0, clear) {
 const sourceOf = (...parts) => parts.map(p => p.toString()).join('\n\n').split('\n').map(l => l.replace(/^ {2}/, ''));
 
 /* ---------- Building blocks ---------- */
-function plastic(color, extra) { return new T.MeshPhysicalMaterial({ color, roughness: .5, clearcoat: .45, clearcoatRoughness: .12, ...extra }); }
+function plastic(color, extra) { return TOUCH ? new T.MeshStandardMaterial({ color, roughness: .42, ...extra }) : new T.MeshPhysicalMaterial({ color, roughness: .5, clearcoat: .45, clearcoatRoughness: .12, ...extra }); }
 
 function solid(geometry, color, wire = '#ffd84a', step = .1, extra) {
   const m = new T.Mesh(geometry, color.isMaterial ? color : plastic(color, extra));
@@ -252,13 +276,13 @@ function hero() {
   const title = document.getElementById('hero-title'), rows = [...title.children], words = document.getElementById('hero-words');
   const card = document.getElementById('portrait'), spot = document.getElementById('robot-spot');
 
-  const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.autoClear = false;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.setClearColor(0, 0);
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(26, 1, 1, 200);
   const xray = new XRay(renderer, null), trail = new Trail(112, 64);
   const key = studioLight(scene, renderer, 0x86d2ff);
-  key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5; key.shadow.bias = -.0006; key.shadow.normalBias = .02;
+  key.shadow.mapSize.set(TOUCH ? 1024 : 2048, TOUCH ? 1024 : 2048); key.shadow.radius = TOUCH ? 3 : 5; key.shadow.bias = -.0006; key.shadow.normalBias = .02;
 
   const wall = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshStandardMaterial({ roughness: 1 }));
   wall.receiveShadow = true; scene.add(wall);
@@ -328,7 +352,8 @@ function hero() {
   }
 
   let W = 1, H = 1, U = 1, F = 1, hops = [], at = still() ? REST : 0, clock = null, raf = null, seen = true;
-  let quality = 1, slow = 0, mouse = [0, 0], look = [0, 0], prev = null, blocks = [], paper = null, rested = false;
+  const pace = new Pace();
+  let mouse = [0, 0], look = [0, 0], prev = null, blocks = [], paper = null;
   const px = (x, y) => [(x - W / 2) / 100, (H / 2 - y) / 100];
 
   function layout() {
@@ -363,7 +388,7 @@ function hero() {
     size(); wake();
   }
   function size() {
-    const d = Math.min(devicePixelRatio || 1, 2) * quality;
+    const d = pace.ratio;
     renderer.setPixelRatio(d); renderer.setSize(W, H, false);
     xray.size(Math.round(W * d), Math.round(H * d));
   }
@@ -429,9 +454,9 @@ function hero() {
   /* ---------- Every frame ---------- */
   function tick(now) {
     raf = null;
+    if (clock !== null && now - clock < 13) { wake(); return; }              /* 60 frames a second are enough on a 120 Hz screen */
     const dt = clock === null ? 16 : Math.min(now - clock, 100);
-    if (rested) { rested = false; size(); }
-    if (clock !== null) { slow = slow * .94 + dt * .06; if (slow > 34 && quality > .5) { quality -= .25; slow = 16; size(); } }
+    if (clock !== null && pace.note(now - clock)) { size(); }
     clock = now;
     const off = still();
     if (off) { at = REST; mouse = [0, 0]; look = [0, 0]; } else { at += dt / 1000 * FPS; if (at >= LOOP[1]) { at = LOOP[0] + (at - LOOP[1]) % (LOOP[1] - LOOP[0]); } }
@@ -439,7 +464,7 @@ function hero() {
     trail.cool(off ? 9999 : dt); direct(dt / 1000);
     render();
     if (seen && !document.hidden && !off) { wake(); }
-    else { clock = null; if (quality < 1) { const q = quality; quality = 1; size(); render(); quality = q; rested = true; } }
+    else { clock = null; if (off && pace.ratio < pace.max) { pace.ratio = pace.max; size(); render(); } }
   }
   function render() {
     pose(at);
@@ -591,11 +616,11 @@ let POINTER = null; addEventListener('pointermove', e => { POINTER = e.pointerTy
 
 function objects() {
   const spots = [...document.querySelectorAll('canvas[data-object]')]; if (!spots.length) { return; }
-  const canvas = document.createElement('canvas'), renderer = new T.WebGLRenderer({ canvas, antialias: false, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
+  const canvas = document.createElement('canvas'), renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.autoClear = false; renderer.setClearColor(0, 0);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
   const xray = new XRay(renderer, null), env = new T.PMREMGenerator(renderer).fromScene(new T.RoomEnvironment(), .04).texture;
-  let raf = null, last = null, size = [0, 0], quality = 1, slow = 0;
+  let raf = null, last = null, size = [0, 0]; const pace = new Pace();
   const items = spots.map(el => {
     const scene = new T.Scene(), g = new T.Group(), camera = new T.PerspectiveCamera(24, 1, 1, 60); camera.position.z = 11.4;
     scene.environment = env; scene.environmentIntensity = .2; scene.add(g, new T.HemisphereLight(0xffffff, 0x99aaff, 1.05));
@@ -609,7 +634,7 @@ function objects() {
     return it;
   });
   function show(it, dt) {
-    const el = it.el, d = Math.min(devicePixelRatio || 1, 2) * quality, w = Math.max(2, Math.round(el.clientWidth * d)), h = Math.max(2, Math.round(el.clientHeight * d));
+    const el = it.el, d = pace.ratio, w = Math.max(2, Math.round(el.clientWidth * d)), h = Math.max(2, Math.round(el.clientHeight * d));
     if (el.width !== w || el.height !== h || !it.paper) {
       el.width = w; el.height = h; if (!it.paper || Math.abs(it.pw - el.clientWidth) > 4) { if (it.paper) { it.paper.dispose(); } it.pw = el.clientWidth; it.paper = codeSheet(Math.round(el.clientWidth * 1.5), Math.round(el.clientHeight * 1.5), it.source, 18, 14); }
       it.camera.aspect = w / h; it.camera.fov = w / h < 1 ? 2 * Math.atan(Math.tan(.21) / (w / h)) * 180 / Math.PI : 24; it.camera.updateProjectionMatrix();
@@ -621,8 +646,9 @@ function objects() {
     const c = el.getContext('2d'); c.clearRect(0, 0, w, h); c.drawImage(canvas, 0, 0); it.done = true;
   }
   function tick(now) {
-    raf = null; const dt = last === null ? 16 : Math.min(now - last, 100);
-    if (last !== null) { slow = slow * .94 + dt * .06; if (slow > 38 && quality > .5) { quality -= .25; slow = 16; } }
+    raf = null; if (last !== null && now - last < 13) { wake(); return; }
+    const dt = last === null ? 16 : Math.min(now - last, 100);
+    if (last !== null) { pace.note(now - last); }
     last = now;
     const live = items.filter(it => it.seen); live.forEach(it => { if (!still() || !it.done) { show(it, dt); } });
     if (live.length && !document.hidden && !still()) { wake(); } else { last = null; }

@@ -326,7 +326,7 @@ html:not(.js) .playhead { display: none; }
   .walker { height: 6.4rem; }
   .hero-actions .btn, .work-actions .btn, .services-cta .btn { flex: 1 1 auto; }
 }
-@media (max-width: 480px) { .facts { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .facts { grid-template-columns: 1fr; } .hero-role { font-size: min(1.35rem, 5.5vw); } .s-projects h2 { font-size: 10.6vw; } }
 
 /* ---------- Motion off ---------- */
 [data-motion="off"] { scroll-behavior: auto; }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,39 +7,43 @@
 <meta name="description" content="Shabir Ahmad is an independent Android developer, 3D animator and web developer from Loralai, Balochistan, Pakistan. Android apps built and published on Google Play, 3D cartoons, animated ads and websites.">
 <meta name="author" content="Shabir Ahmad">
 <link rel="canonical" href="https://shabir56.github.io/Shabir-Ahmad/">
-<meta name="theme-color" content="#0e1430">
+<meta name="theme-color" content="#10163a">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Shabir Ahmad">
 <meta property="og:title" content="Shabir Ahmad | Android Developer &amp; 3D Animator">
 <meta property="og:description" content="Independent Android developer and 3D animator from Loralai, Balochistan. Android apps published on Google Play, 3D cartoons, animated ads and websites.">
 <meta property="og:url" content="https://shabir56.github.io/Shabir-Ahmad/">
-<meta property="og:image" content="https://shabir56.github.io/Shabir-Ahmad/assets/shabir.jpg">
-<meta property="og:image:alt" content="Portrait of Shabir Ahmad">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://shabir56.github.io/Shabir-Ahmad/assets/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Shabir Ahmad, Android Developer &amp; 3D Animator, with his portrait and a mini robot">
+<meta name="twitter:card" content="summary_large_image">
 
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 
-<!-- Apply the saved theme before first paint to avoid a flash. Dark is the default. -->
+<!-- Apply the saved theme before first paint to avoid a flash. Light is the default. -->
 <script>
 (function () {
-  var root = document.documentElement;
+  var root = document.documentElement, off = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   root.classList.add('js');
+  try { var m0 = localStorage.getItem('motion'); if (m0) { off = m0 === 'off'; } } catch (e) {}
+  root.setAttribute('data-motion', off ? 'off' : 'on');
   try {
     var saved = localStorage.getItem('theme');
     if (saved === 'light' || saved === 'dark') { root.setAttribute('data-theme', saved); }
   } catch (e) {}
-  if (root.getAttribute('data-theme') === 'light') {
+  if (root.getAttribute('data-theme') === 'dark') {
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) { m.setAttribute('content', '#eef0f5'); }
+    if (m) { m.setAttribute('content', '#10163a'); }
   }
 })();
 </script>
 
-<link rel="preload" href="assets/fonts/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="assets/bumble-sprite.webp?v=8" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="preload" href="assets/fonts/recursive.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="studio.js?v=11">
+<link rel="modulepreload" href="vendor/three.min.js?v=11">
+<link rel="stylesheet" href="style.css?v=11">
 
 <script type="application/ld+json">
 {
@@ -55,7 +59,7 @@
 }
 </script>
 </head>
-<body>
+<body id="top">
 
 <!-- Icon sprite (stroke icons, referenced with <use>) -->
 <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
@@ -76,7 +80,7 @@
 
 <a class="skip-link" href="#main">Skip to content</a>
 
-<header class="site-header" id="top">
+<header class="site-header">
   <div class="wrap nav">
     <a class="brand" href="#top" aria-label="Shabir Ahmad, back to top">
       <span class="brand-mark" aria-hidden="true"></span>
@@ -84,6 +88,7 @@
     </a>
 
     <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+      <span class="playhead" id="playhead" aria-hidden="true"></span>
       <ul>
         <li><a href="#about">About</a></li>
         <li><a href="#services">Services</a></li>
@@ -96,7 +101,8 @@
     </nav>
 
     <div class="nav-actions">
-      <button class="icon-btn theme-toggle" type="button" id="theme-toggle" aria-label="Switch to light theme">
+      <button class="motion-toggle" type="button" id="motion-toggle" role="switch" aria-checked="true" aria-label="Motion"><span class="motion-word" aria-hidden="true">Motion</span><span class="switch" aria-hidden="true"></span></button>
+      <button class="icon-btn theme-toggle" type="button" id="theme-toggle" aria-label="Switch to dark theme">
         <svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg>
         <svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg>
       </button>
@@ -111,60 +117,42 @@
 <main id="main">
 
   <!-- Hero -->
-  <section class="hero" aria-labelledby="hero-title">
+  <section class="hero" id="hero" aria-labelledby="hero-title">
+    <canvas class="scene" id="scene" aria-hidden="true"></canvas>
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <h1 id="hero-title">Shabir Ahmad</h1>
-        <p class="hero-role">Android Developer &amp; 3D Animator</p>
-        <p class="hero-intro">I build Android apps and games with Kotlin and Jetpack Compose and publish them on Google Play, and I make 3D cartoons and animated ads. Two of my apps are live on Google Play: <strong>Bubbly</strong> and <strong>Pashtani Wolsi Adab</strong>.</p>
+        <h1 id="hero-title"><span>Shabir</span> <span>Ahmad</span></h1>
+        <div class="hero-words" id="hero-words">
+        <p class="hero-role" data-wipe>Android Developer &amp; 3D Animator</p>
+        <p class="hero-intro" data-wipe>I build Android apps and games with Kotlin and Jetpack Compose and publish them on Google Play, and I make 3D cartoons and animated ads. Two of my apps are live on Google Play: <strong>Bubbly</strong> and <strong>Pashtani Wolsi Adab</strong>.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#services">Work with me <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           <a class="btn btn-ghost" href="#projects">View projects</a>
         </div>
-        <p class="hero-meta"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg> Loralai, Balochistan, Pakistan</p>
+        <p class="hero-meta" data-wipe><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg> Loralai, Balochistan, Pakistan</p>
+        </div>
       </div>
-      <!-- Animated 3D character -->
-      <div class="stage" id="stage">
-        <canvas id="bumble-run" width="303" height="520" role="img"
-          aria-label="Bumble, a 3D cartoon boy wearing a leaf hat, running towards you"></canvas>
-        <noscript><img src="assets/bumble-still.webp" width="303" height="520" alt="Bumble, a 3D cartoon boy wearing a leaf hat"></noscript>
-      </div>
+      <!-- The robot stands here; studio.js draws him. The picture is for browsers without WebGL. -->
+      <button class="robot-spot" id="robot-spot" type="button" aria-label="Mini robot. Press to make him dance">
+        <img src="assets/robot/robot.webp" width="420" height="640" alt="" loading="lazy" decoding="async">
+      </button>
       <figure class="hero-portrait">
-        <div class="solar" id="solar">
-          <!-- Decorative orbital system around the portrait -->
-          <div class="solar-sky" aria-hidden="true">
-            <i class="star s1"></i><i class="star s2"></i><i class="star s3"></i>
-            <i class="star s4"></i><i class="star s5"></i><i class="star s6"></i>
-            <span class="orbit orbit-1"><span class="planet planet-1"></span></span>
-            <span class="orbit orbit-2">
-              <span class="planet planet-2"><span class="moon-orbit"><span class="moon"></span></span></span>
-            </span>
-            <span class="orbit orbit-3">
-              <span class="planet planet-3"><span class="ring"></span></span>
-            </span>
-          </div>
-          <picture class="solar-photo">
-            <source type="image/webp" srcset="assets/shabir-320.webp 320w, assets/shabir-560.webp 560w" sizes="(min-width: 901px) 326px, 152px">
+        <!-- Shown as a 3D frame by studio.js -->
+        <div class="portrait" id="portrait">
+          <picture>
+            <source type="image/webp" srcset="assets/shabir-320.webp 320w, assets/shabir-560.webp 560w" sizes="(min-width: 901px) 24vw, 47vw">
             <img src="assets/shabir-560.jpg" width="560" height="560" alt="Portrait of Shabir Ahmad" fetchpriority="high" decoding="async">
           </picture>
         </div>
       </figure>
     </div>
-
-    <svg class="furrows" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <g fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke">
-        <path d="M0 50C240 12 480 14 720 46S1200 92 1440 40" opacity=".34" vector-effect="non-scaling-stroke"/>
-        <path d="M0 74C240 36 480 38 720 70S1200 116 1440 64" opacity=".2" vector-effect="non-scaling-stroke"/>
-        <path d="M0 98C240 60 480 62 720 94S1200 140 1440 88" opacity=".1" vector-effect="non-scaling-stroke"/>
-      </g>
-    </svg>
   </section>
 
   <!-- About -->
-  <section id="about" class="section" aria-labelledby="about-title">
-    <div class="wrap split">
-      <h2 id="about-title" class="split-head">About</h2>
-      <div class="split-body about">
+  <section id="about" class="section s-about" aria-labelledby="about-title">
+    <div class="wrap">
+      <h2 id="about-title">About</h2>
+      <div class="about">
         <div class="prose">
           <p class="lead">I'm Shabir Ahmad, an independent developer and animator from Loralai, Balochistan. I build Android apps and games with Kotlin and Jetpack Compose, make 3D cartoons and animated ads, and build websites, and I take each project from the first idea to its release.</p>
           <p>My app Pashtani Wolsi Adab grew out of my love for Pashto folk literature. It collects <bdi lang="ps" dir="rtl">ټپې</bdi> and <bdi lang="ps" dir="rtl">کاکړۍ غاړې</bdi> so that anyone can read, search and share them, on Android and on iPhone.</p>
@@ -181,14 +169,14 @@
   </section>
 
   <!-- Services -->
-  <section id="services" class="section" aria-labelledby="services-title">
-    <div class="wrap split">
-      <h2 id="services-title" class="split-head">Services</h2>
-      <div class="split-body">
+  <section id="services" class="section s-services" aria-labelledby="services-title">
+    <div class="wrap">
+      <h2 id="services-title">Services</h2>
+      <div class="body">
         <p class="services-intro">I take a project from the first idea to something people can install, watch or visit. Here is what I can build for you.</p>
         <ol class="services">
-          <li>
-            <span class="service-no" aria-hidden="true">01</span>
+          <li class="service p-android">
+            <canvas class="object" data-object="android" aria-hidden="true"></canvas>
             <div>
               <h3>Android app development</h3>
               <p>Native Android apps and games written in Kotlin and Jetpack Compose, with user login, a database and a cloud backend when the project needs them. Every app is tested on a real device before delivery.</p>
@@ -197,8 +185,8 @@
               </ul>
             </div>
           </li>
-          <li>
-            <span class="service-no" aria-hidden="true">02</span>
+          <li class="service p-publish">
+            <canvas class="object" data-object="publish" aria-hidden="true"></canvas>
             <div>
               <h3>Google Play publishing</h3>
               <p>I prepare the signed release build, the store listing, the icon and screenshots, and handle the submission, so your app goes live on Google Play. Useful if you already have an app and need help getting it published.</p>
@@ -207,8 +195,8 @@
               </ul>
             </div>
           </li>
-          <li>
-            <span class="service-no" aria-hidden="true">03</span>
+          <li class="service p-animation">
+            <canvas class="object" data-object="animation" aria-hidden="true"></canvas>
             <div>
               <h3>3D animation and animated ads</h3>
               <p>3D cartoons, characters, short animations and animated ads for brands, kids' channels and social media, from story and scene design to the final video.</p>
@@ -217,8 +205,8 @@
               </ul>
             </div>
           </li>
-          <li>
-            <span class="service-no" aria-hidden="true">04</span>
+          <li class="service p-web">
+            <canvas class="object" data-object="web" aria-hidden="true"></canvas>
             <div>
               <h3>Website development</h3>
               <p>Fast, clean, responsive websites and portfolios in HTML, CSS and JavaScript that look right on every phone, like the one you are reading.</p>
@@ -237,24 +225,26 @@
   </section>
 
   <!-- Projects -->
-  <section id="projects" class="section" aria-labelledby="projects-title">
-    <div class="wrap split">
-      <h2 id="projects-title" class="split-head">Selected work</h2>
-      <div class="split-body works">
+  <section id="projects" class="section s-projects" aria-labelledby="projects-title">
+    <div class="wrap">
+      <h2 id="projects-title">Selected work</h2>
+      <div class="works">
+        <canvas class="walker" data-object="walker" aria-hidden="true"></canvas>
 
         <!-- Bubbly -->
         <article class="work" id="bubbly">
+          <canvas class="bubbles" id="bubbles" aria-hidden="true"></canvas>
+          <div class="work-head">
+              <h3>Bubbly</h3>
+            </div>
           <figure class="work-media">
             <picture>
-              <source type="image/webp" srcset="assets/bubbly-banner-640.webp 640w, assets/bubbly-banner-1024.webp 1024w" sizes="(min-width: 900px) 760px, calc(100vw - 40px)">
+              <source type="image/webp" srcset="assets/bubbly-banner-640.webp 640w, assets/bubbly-banner-1024.webp 1024w" sizes="(min-width: 900px) 58vw, calc(100vw - 40px)">
               <img src="assets/bubbly-banner.jpg" width="1024" height="500" loading="lazy" decoding="async" alt="Bubbly game artwork: colorful smiling bubbles and two phone screens showing gameplay, with the tagline Pop. Match. Clear!">
             </picture>
           </figure>
           <div class="work-text">
-            <div class="work-head">
-              <h3>Bubbly</h3>
-              <p class="status"><span class="dot" aria-hidden="true"></span>Live on Google Play</p>
-            </div>
+            <p class="status"><span class="dot" aria-hidden="true"></span>Live on Google Play</p>
             <p class="work-sub">Bubble shooter game for Android</p>
             <p>Aim, shoot and match colorful bubbles to clear every level. Match three or more of the same color to pop them, and chain combos for bonus points. Progress and high score are saved automatically.</p>
             <ul class="tags" aria-label="Project details">
@@ -269,17 +259,17 @@
 
         <!-- Pashtani Wolsi Adab -->
         <article class="work" id="pashtani">
+          <div class="work-head">
+              <h3>Pashtani Wolsi Adab <span class="ps-title" lang="ps" dir="rtl">پښتني ولسي ادب</span></h3>
+            </div>
           <figure class="work-media">
             <picture>
-              <source type="image/webp" srcset="assets/pashtani-banner-640.webp 640w, assets/pashtani-banner-1024.webp 1024w" sizes="(min-width: 900px) 760px, calc(100vw - 40px)">
+              <source type="image/webp" srcset="assets/pashtani-banner-640.webp 640w, assets/pashtani-banner-1024.webp 1024w" sizes="(min-width: 900px) 58vw, calc(100vw - 40px)">
               <img src="assets/pashtani-banner.jpg" width="1024" height="500" loading="lazy" decoding="async" alt="Banner for the app پښتني ولسي ادب, Pashtun Folk Literature, showing a rubab on a deep green background">
             </picture>
           </figure>
           <div class="work-text">
-            <div class="work-head">
-              <h3>Pashtani Wolsi Adab <span class="ps-title" lang="ps" dir="rtl">پښتني ولسي ادب</span></h3>
-              <p class="status"><span class="dot" aria-hidden="true"></span>Live on Google Play</p>
-            </div>
+            <p class="status"><span class="dot" aria-hidden="true"></span>Live on Google Play</p>
             <p class="work-sub">Pashto folk literature app for Android and iPhone</p>
             <p>A home for Pashto folk literature. Read <bdi lang="ps" dir="rtl">ټپې / لنډۍ</bdi> and <bdi lang="ps" dir="rtl">کاکړۍ غاړې</bdi> letter by letter, search them, keep favorites, share any verse as an image, and send new ones for review. Reading works offline.</p>
             <ul class="tags" aria-label="Project details">
@@ -294,6 +284,9 @@
 
         <!-- Bumble (3D cartoon) -->
         <article class="work" id="bumble">
+          <div class="work-head">
+              <h3>Bumble</h3>
+            </div>
           <figure class="work-media is-video">
             <video controls preload="none" playsinline poster="assets/bumble-poster.jpg" width="1280" height="720" aria-label="Bumble intro: a 3D animated title sequence of a little leaf-hatted explorer standing in front of a cottage">
               <source src="assets/bumble-intro.mp4" type="video/mp4">
@@ -301,10 +294,7 @@
             </video>
           </figure>
           <div class="work-text">
-            <div class="work-head">
-              <h3>Bumble</h3>
-              <p class="status"><span class="dot" aria-hidden="true"></span>Series complete</p>
-            </div>
+            <p class="status"><span class="dot" aria-hidden="true"></span>Series complete</p>
             <p class="work-sub">3D cartoon series for kids</p>
             <p>An original 3D animated cartoon series about Bumble, a little explorer with big dreams. The full series is complete. Press play to watch the series intro.</p>
             <ul class="tags" aria-label="Project details">
@@ -318,10 +308,10 @@
   </section>
 
   <!-- Skills -->
-  <section id="skills" class="section" aria-labelledby="skills-title">
-    <div class="wrap split">
-      <h2 id="skills-title" class="split-head">Tech stack</h2>
-      <dl class="split-body rows stack">
+  <section id="skills" class="section s-skills" aria-labelledby="skills-title">
+    <div class="wrap">
+      <h2 id="skills-title">Tech stack</h2>
+      <dl class="rows stack">
         <div><dt>Android</dt><dd>Kotlin, Jetpack Compose, Material 3</dd></div>
         <div><dt>Data and backend</dt><dd>Room, DataStore, WorkManager, Supabase, Firebase Cloud Messaging</dd></div>
         <div><dt>3D and animation</dt><dd>Blender, 3D characters and scenes, short cartoons, animated ads</dd></div>
@@ -332,10 +322,10 @@
   </section>
 
   <!-- Education -->
-  <section id="education" class="section" aria-labelledby="education-title">
-    <div class="wrap split">
-      <h2 id="education-title" class="split-head">Education</h2>
-      <ol class="split-body rows schools">
+  <section id="education" class="section s-education" aria-labelledby="education-title">
+    <div class="wrap">
+      <h2 id="education-title">Education</h2>
+      <ol class="rows schools">
         <li><span class="school">Government Degree College Loralai</span><span class="level">Intermediate in Computer Science (ICS)</span></li>
         <li><span class="school">ABF School Loralai</span><span class="level">Matriculation</span></li>
       </ol>
@@ -343,19 +333,22 @@
   </section>
 
   <!-- Interests -->
-  <section id="interests" class="section" aria-labelledby="interests-title">
-    <div class="wrap split">
-      <h2 id="interests-title" class="split-head">Interests</h2>
-      <ul class="split-body interests">
+  <section id="interests" class="section s-interests" aria-labelledby="interests-title">
+    <div class="wrap">
+      <h2 id="interests-title">Interests</h2>
+      <ul class="interests">
         <li>
+          <canvas class="object" data-object="rubab" aria-hidden="true"></canvas>
           <h3>Pashto folk literature</h3>
           <p>Oral poetry such as <bdi lang="ps" dir="rtl">ټپې</bdi> and <bdi lang="ps" dir="rtl">کاکړۍ غاړې</bdi>, the inspiration for Pashtani Wolsi Adab.</p>
         </li>
         <li>
+          <canvas class="object" data-object="tesseract" aria-hidden="true"></canvas>
           <h3>Philosophy</h3>
           <p>Big questions about knowledge, meaning and how we live.</p>
         </li>
         <li>
+          <canvas class="object" data-object="planet" aria-hidden="true"></canvas>
           <h3>Science and astronomy</h3>
           <p>How the universe works, from physics to the night sky.</p>
         </li>
@@ -364,10 +357,11 @@
   </section>
 
   <!-- Contact -->
-  <section id="contact" class="section contact" aria-labelledby="contact-title">
-    <div class="wrap split">
-      <h2 id="contact-title" class="split-head">Contact</h2>
-      <div class="split-body">
+  <section id="contact" class="section s-contact" aria-labelledby="contact-title">
+    <div class="wrap">
+      <canvas class="greeter" data-object="greeter" aria-hidden="true"></canvas>
+      <h2 id="contact-title">Contact</h2>
+      <div class="body">
         <p class="contact-lead">For Android apps, Google Play publishing, 3D animation or website projects, write to me with a short description of what you need.</p>
         <a class="contact-mail" href="mailto:sak31207@gmail.com">sak31207@gmail.com</a>
         <ul class="channels">
@@ -389,6 +383,7 @@
   </div>
 </footer>
 
-<script src="script.js?v=8" defer></script>
+<script src="studio.js?v=11" type="module"></script>
+<script src="script.js?v=11" defer></script>
 </body>
 </html>
